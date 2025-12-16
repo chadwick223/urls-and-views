@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{%load static%}
+
+
+<!DOCTYPE html>
+
+{% block css_files %}
+    <link rel="stylesheet" href="{%static "challenges/challenges.css"%}">
+{% endblock css_files %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=\, initial-scale=1.0">
+    <title>Challenges</title>
+</head>
+<body>
+    {% block body %}
+    <h1>This {{curr_month|title}} Challenges</h1>
+    {%if text is not None%}
+        {{text}}
+    {%else%}
+    <p>No challenges for this month</p>
+    {%endif %}
+    {% endblock body %}
+</body>
+</html>

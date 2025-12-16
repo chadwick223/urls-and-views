@@ -1,6 +1,7 @@
 from django.shortcuts import render,redirect
-from django.http import HttpResponse,HttpResponseNotFound
+from django.http import HttpResponse,HttpResponseNotFound,Http404
 from django.urls import reverse
+from django.template.loader import render_to_string
 # Create your views here.
 challenges={
     "january":"No meat",
@@ -16,14 +17,11 @@ challenges={
 }
 
 def index(request):
-    listitems=""
-    months=list(challenges.keys())
-    for month in months:
-        reversed_link=reverse("month",args=[month])
-        listitems += f'<li><a href="{reversed_link}">{month.capitalize()} </a></li>'
 
-    listing=f"<ul>{listitems}</ul>"
-    return HttpResponse(listing)
+    months=list(challenges.keys())
+    response=render(request,"challenges/home.html",{"months":months})
+   
+    return HttpResponse(response)
 
 
 
@@ -31,7 +29,7 @@ def index(request):
 def month_challenge_numbers(request,month):
     months=list(challenges.keys())
     if month<1 or month>len(months):
-        return HttpResponseNotFound("month does not exist")
+        raise Http404()
     redirect_month=months[month-1]
     return redirect("month",month=redirect_month)
 
@@ -39,6 +37,7 @@ def monthly_challenges(request,month):
     try:
 
         challenge_text=challenges.get(month)
-        return(HttpResponse(challenge_text))
+        response_data=render(request,"challenges/index.html",{"text":challenge_text,"curr_month":month})
+        return(HttpResponse(response_data))
     except KeyError:
-        return(HttpResponseNotFound("Response not found"))
+         raise Http404()
